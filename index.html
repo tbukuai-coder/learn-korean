@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>韩语学堂 · Learn Korean</title>
+<style>
+  :root{
+    --bg1:#ecfeff; --bg2:#eef2ff; --panel:#ffffff; --ink:#134e4a; --muted:#6b9b97;
+    --line:#d5f0ee; --accent:#0d9488; --accent2:#6366f1;
+    --good:#10b981; --mid:#f59e0b; --bad:#ef4444;
+    --lv:#0d9488;
+    --shadow:0 12px 32px rgba(13,148,136,.10);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#0c2523; --bg2:#151833; --panel:#173934; --ink:#e4fffc; --muted:#8ec4bf;
+      --line:#2b5f58; --accent:#2dd4bf; --accent2:#818cf8;
+      --shadow:0 12px 32px rgba(0,0,0,.4);
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed; color:var(--ink);
+    display:flex; justify-content:center;
+  }
+  #app{width:100%; max-width:560px; padding:20px 16px 40px; min-height:100%; position:relative; z-index:1}
+
+  .blob{position:fixed; border-radius:50%; filter:blur(80px); opacity:.45; z-index:0; pointer-events:none}
+  .blob.b1{width:340px;height:340px; background:#99f6e4; top:-90px; left:-100px; animation:drift 22s ease-in-out infinite alternate}
+  .blob.b2{width:300px;height:300px; background:#c7d2fe; bottom:-80px; right:-90px; animation:drift 26s ease-in-out infinite alternate-reverse}
+  .blob.b3{width:220px;height:220px; background:#fde68a; top:45%; left:-120px; animation:drift 30s ease-in-out infinite alternate}
+  @media (prefers-color-scheme: dark){ .blob{opacity:.2} }
+  @keyframes drift{from{transform:translate(0,0) scale(1)} to{transform:translate(50px,40px) scale(1.15)}}
+  .floaty{position:fixed; z-index:0; pointer-events:none; font-weight:800; opacity:.10;
+    font-size:34px; color:var(--accent); animation:bob 9s ease-in-out infinite}
+  .floaty:nth-child(odd){animation-duration:12s}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg)} 50%{transform:translateY(-22px) rotate(8deg)}}
+  @media (prefers-reduced-motion: reduce){ .blob,.floaty,.mascot{animation:none !important} }
+
+  .screen{display:none; animation:fade .3s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+  /* ---------- home ---------- */
+  header{text-align:center; margin:10px 0 20px}
+  .mascot{font-size:52px; display:inline-block; animation:hop 2.6s ease-in-out infinite}
+  @keyframes hop{0%,100%{transform:translateY(0)} 12%{transform:translateY(-10px) rotate(-6deg)} 24%{transform:translateY(0)}}
+  header h1{font-size:28px; letter-spacing:1px; margin-top:4px}
+  header h1 .en{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  header p{color:var(--muted); font-size:13px; margin-top:6px}
+  .chips{display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+  .chip{
+    background:var(--panel); border:1px solid var(--line); border-radius:99px;
+    padding:7px 15px; font-size:13px; font-weight:700; box-shadow:var(--shadow);
+  }
+  .chip b{color:var(--accent)}
+
+  .unit{
+    --lv:#0d9488;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px 18px; margin-bottom:16px;
+    position:relative; overflow:hidden;
+  }
+  .unit::before{content:""; position:absolute; top:0; left:0; bottom:0; width:6px;
+    background:linear-gradient(180deg,var(--lv),color-mix(in srgb,var(--lv) 45%,transparent))}
+  .unit .row1{display:flex; align-items:center; gap:12px; margin-bottom:10px}
+  .unit .emoji{
+    font-size:27px; width:54px; height:54px; flex:none; display:grid; place-items:center;
+    border-radius:18px; background:color-mix(in srgb, var(--lv) 14%, var(--panel));
+  }
+  .unit .name{font-weight:800; font-size:17px}
+  .unit .name small{color:var(--muted); font-weight:400; margin-left:6px; font-size:12px}
+  .unit .sub{color:var(--muted); font-size:12px; margin-top:3px}
+  .unit .meta{margin-left:auto; font-size:12px; color:var(--muted); text-align:right; flex:none}
+  .unit .meta b{color:var(--lv); font-size:17px}
+  .lrows{display:flex; flex-direction:column; gap:8px}
+  .lesson-row{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    background:color-mix(in srgb, var(--lv) 5%, var(--panel));
+    border:1.5px solid var(--line); border-radius:14px; padding:11px 14px;
+    font-size:14.5px; font-weight:700; color:var(--ink); cursor:pointer;
+    transition:transform .1s ease, border-color .15s ease;
+  }
+  .lesson-row:hover{border-color:color-mix(in srgb,var(--lv) 55%,var(--line))}
+  .lesson-row:active{transform:scale(.98)}
+  .lesson-row .num{
+    width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:9px;
+    background:color-mix(in srgb,var(--lv) 14%,var(--panel)); color:var(--lv); font-size:12px;
+  }
+  .lesson-row .st{margin-left:auto; font-size:13px; flex:none; letter-spacing:1px}
+  .lesson-row .st.todo{color:var(--muted); font-weight:400}
+
+  /* ---------- lesson ---------- */
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:16px}
+  .backbtn{
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    width:40px; height:40px; border-radius:13px; font-size:17px; cursor:pointer; flex:none;
+    box-shadow:var(--shadow);
+  }
+  .backbtn:active{transform:scale(.92)}
+  .progresswrap{flex:1}
+  .bar{height:9px; background:var(--line); border-radius:99px; overflow:hidden}
+  .bar i{display:block; height:100%; border-radius:99px;
+    background:linear-gradient(90deg,var(--lv),color-mix(in srgb,var(--lv) 55%,#ffffff)); transition:width .4s ease}
+  .counter{font-size:12px; color:var(--muted); flex:none; min-width:52px; text-align:right; font-weight:700}
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:22px 20px; margin-bottom:14px;
+    position:relative; overflow:hidden;
+  }
+  .panel::before{content:""; position:absolute; top:0; left:0; right:0; height:8px;
+    background:linear-gradient(90deg,var(--lv),color-mix(in srgb,var(--lv) 45%,#ffffff))}
+  .panel h3{font-size:17px; margin:4px 0 12px}
+  .panel p{font-size:14.5px; line-height:1.9; color:var(--ink); margin-bottom:8px}
+  .panel p:last-child{margin-bottom:0}
+  .panel p b{color:var(--lv)}
+
+  .lrow{
+    display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px;
+    border:1.5px solid var(--line); margin-bottom:8px; cursor:pointer;
+    transition:transform .1s ease, border-color .15s ease;
+  }
+  .lrow:last-child{margin-bottom:0}
+  .lrow:hover{border-color:color-mix(in srgb,var(--lv) 55%,var(--line))}
+  .lrow:active{transform:scale(.98)}
+  .lrow .ko{font-size:19px; font-weight:800; flex:none; max-width:56%}
+  .lrow .mid{display:flex; flex-direction:column; min-width:0}
+  .lrow .rr{font-size:11.5px; color:var(--lv); font-weight:600}
+  .lrow .zh{font-size:12.5px; color:var(--muted); margin-top:1px}
+  .lrow .spk{margin-left:auto; flex:none; font-size:15px; opacity:.6}
+
+  .qprompt{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 20px; text-align:center; margin-bottom:14px;
+    position:relative; overflow:hidden;
+  }
+  .qprompt::before{content:""; position:absolute; top:0; left:0; right:0; height:8px;
+    background:linear-gradient(90deg,var(--lv),color-mix(in srgb,var(--lv) 45%,#ffffff))}
+  .qprompt .dir{font-size:12px; color:var(--muted); margin-bottom:10px; font-weight:700}
+  .qprompt .big{font-size:20px; font-weight:800; line-height:1.6}
+  .opts{display:grid; gap:10px; margin-bottom:14px}
+  .opt{
+    background:var(--panel); border:1.5px solid var(--line); border-radius:16px;
+    padding:13px 16px; font-size:16px; font-weight:600; text-align:left; cursor:pointer; color:var(--ink);
+    transition:transform .1s ease, border-color .15s ease; touch-action:manipulation;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:12px;
+  }
+  .opt .k{
+    width:28px; height:28px; flex:none; display:grid; place-items:center; border-radius:9px;
+    background:color-mix(in srgb,var(--lv) 12%,var(--panel)); color:var(--lv);
+    font-size:13px; font-weight:800;
+  }
+  .opt.right .k{background:var(--good); color:#fff}
+  .opt.wrong .k{background:var(--bad); color:#fff}
+  .opt:hover{border-color:color-mix(in srgb,var(--lv) 55%,var(--line))}
+  .opt:active{transform:scale(.98)}
+  .opt.right{border-color:var(--good); background:color-mix(in srgb, var(--good) 14%, var(--panel)); font-weight:800}
+  .opt.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 14%, var(--panel))}
+  .opt:disabled{cursor:default}
+  .why{
+    font-size:13.5px; line-height:1.7; color:var(--muted); background:var(--panel);
+    border:1px dashed var(--line); border-radius:14px; padding:12px 14px; margin-bottom:14px;
+    display:none;
+  }
+  .why.show{display:block; animation:fade .25s ease}
+  .why b{color:var(--lv)}
+
+  .bigbtn{
+    width:100%; border:none; border-radius:16px; padding:15px; font-size:16px; font-weight:800;
+    cursor:pointer; background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff;
+    touch-action:manipulation; box-shadow:0 6px 16px rgba(13,148,136,.3);
+  }
+  .bigbtn:active{transform:scale(.97)}
+  .bigbtn.ghost{background:var(--panel); border:1px solid var(--line); color:var(--ink); box-shadow:var(--shadow)}
+  .bigbtn.hide{visibility:hidden}
+
+  /* ---------- result ---------- */
+  .result{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:36px 24px; text-align:center; margin-top:30px;
+    position:relative; overflow:hidden;
+  }
+  .result::before{content:""; position:absolute; top:0; left:0; right:0; height:8px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .result .big-emoji{font-size:56px; display:inline-block; animation:pop .5s cubic-bezier(.3,1.6,.6,1)}
+  .stars{font-size:36px; letter-spacing:8px; margin-top:8px; min-height:44px}
+  .stars span{display:inline-block; animation:pop .45s cubic-bezier(.3,1.6,.6,1) backwards}
+  .stars span:nth-child(2){animation-delay:.15s}
+  .stars span:nth-child(3){animation-delay:.3s}
+  .stars span.dim{opacity:.22; filter:grayscale(1)}
+  @keyframes pop{from{transform:scale(0)} to{transform:scale(1)}}
+  .result h2{margin:8px 0 4px; font-size:23px}
+  .result p{color:var(--muted); font-size:14px; line-height:1.8}
+  .result .score{font-size:42px; font-weight:800; color:var(--accent); margin:8px 0}
+  .result .btns{display:grid; gap:10px; margin-top:22px}
+
+  #confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50}
+  .cf{position:absolute; top:-16px; width:10px; height:15px; border-radius:3px; animation:cfall linear forwards}
+  @keyframes cfall{to{transform:translateY(112vh) rotate(760deg)}}
+
+  footer{text-align:center; margin-top:34px; font-size:12px; color:var(--muted)}
+  footer button{background:none; border:none; color:var(--muted); font-size:12px;
+    text-decoration:underline; cursor:pointer}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<span class="floaty" style="top:12%; right:6%">한</span>
+<span class="floaty" style="top:38%; right:-4px; animation-delay:-3s">📖</span>
+<span class="floaty" style="bottom:22%; left:4%; animation-delay:-6s">국</span>
+<span class="floaty" style="top:64%; right:8%; animation-delay:-2s">⭐</span>
+<span class="floaty" style="bottom:6%; right:30%; animation-delay:-5s">어</span>
+<div id="confetti"></div>
+
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="home" class="screen on">
+    <header>
+      <span class="mascot">🐣</span>
+      <h1>韩语学堂 <span class="en">한국어 교실</span></h1>
+      <p>从字母到开口说话的入门课程 🇰🇷</p>
+      <div class="chips">
+        <span class="chip" id="streakChip">🔥 连续 <b>0</b> 天</span>
+        <span class="chip" id="doneChip">📚 已完成 <b>0</b> 课</span>
+      </div>
+    </header>
+    <div id="units"></div>
+    <footer>
+      进度自动保存在本机浏览器 ·
+      <button id="resetBtn">清空全部进度</button>
+    </footer>
+  </section>
+
+  <!-- ================= LESSON ================= -->
+  <section id="lesson" class="screen">
+    <div class="topbar">
+      <button class="backbtn" data-back>←</button>
+      <div class="progresswrap"><div class="bar"><i id="lsBar" style="width:0%"></i></div></div>
+      <div class="counter" id="lsCounter"></div>
+    </div>
+    <div id="stepBox"></div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="result" class="screen">
+    <div class="result">
+      <div class="big-emoji" id="rEmoji">🎉</div>
+      <div class="stars" id="rStars"></div>
+      <h2 id="rTitle">完成！</h2>
+      <div class="score" id="rScore"></div>
+      <p id="rDetail"></p>
+      <div class="btns">
+        <button class="bigbtn" id="rNext">下一课 →</button>
+        <button class="bigbtn ghost" id="rAgain">再学一遍 🔁</button>
+        <button class="bigbtn ghost" data-back>返回首页</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+   课程存放在 data/ 目录：lessons.json 是单元清单（单元→课列表），
+   每课一个 JSON：{title, steps:[...]}，步骤类型：
+   note  = 讲解 {t,title,text}（text 用 \n 分段，可含 <b>）
+   table = 发音/例句表 {t,title,rows:[{ko,rr,zh}]}（点击行朗读 ko）
+   quiz  = 四选一 {t,q,opts,a,why}（a=正确项下标，why=解析）
+   新增课：加一个 JSON + lessons.json 里对应单元加一条记录。
+   ===================================================================== */
+const UNITS = [], LESSONS = {}, ORDER = [];
+
+async function loadCourse(){
+  const res = await fetch("data/lessons.json");
+  if(!res.ok) throw new Error("lessons.json " + res.status);
+  const manifest = await res.json();
+  const files = manifest.flatMap(u => u.lessons.map(l => l.file));
+  const datas = await Promise.all(files.map(async f => {
+    const r = await fetch("data/" + f);
+    if(!r.ok) throw new Error(f + " " + r.status);
+    return r.json();
+  }));
+  let i = 0;
+  for(const u of manifest){
+    UNITS.push(u);
+    for(const l of u.lessons){
+      LESSONS[l.id] = {meta: l, unit: u, content: datas[i++]};
+      ORDER.push(l.id);
+    }
+  }
+}
+
+/* =====================================================================
+   进度存储：progress[lessonId] = { stars: 最好成绩 0-3 }
+   ===================================================================== */
+const LS_KEY = "learn-korean-v1";
+let progress = loadProgress();
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveProgress(){ localStorage.setItem(LS_KEY, JSON.stringify(progress)); }
+
+const STREAK_KEY = "learn-korean-streak";
+function dateStr(d){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function getStreak(){
+  try{ return JSON.parse(localStorage.getItem(STREAK_KEY)) || {last:"", n:0}; }
+  catch(e){ return {last:"", n:0}; }
+}
+function bumpStreak(){
+  const s = getStreak(), today = dateStr(new Date());
+  if(s.last === today) return s;
+  const yesterday = dateStr(new Date(Date.now() - 86400000));
+  s.n = (s.last === yesterday) ? s.n + 1 : 1;
+  s.last = today;
+  localStorage.setItem(STREAK_KEY, JSON.stringify(s));
+  return s;
+}
+
+/* =====================================================================
+   通用工具
+   ===================================================================== */
+function shuffle(a){
+  a = a.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ko-KR";
+  u.rate = 0.85;
+  const voice = speechSynthesis.getVoices().find(v => v.lang.startsWith("ko"));
+  if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $(id).classList.add("on");
+}
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = $("confetti");
+  const colors = ["#0d9488","#6366f1","#f59e0b","#10b981","#3b82f6","#ec4899"];
+  for(let i = 0; i < 70; i++){
+    const c = document.createElement("i");
+    c.className = "cf";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    c.style.animationDuration = (2 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = Math.random() * .6 + "s";
+    box.appendChild(c);
+  }
+  setTimeout(() => { box.innerHTML = ""; }, 4600);
+}
+
+/* =====================================================================
+   首页
+   ===================================================================== */
+function starsStr(n){ return "⭐".repeat(n); }
+
+function renderHome(){
+  const s = getStreak(), today = dateStr(new Date());
+  $("streakChip").innerHTML = s.last === today
+    ? `🔥 连续 <b>${s.n}</b> 天 · 今天已打卡 ✓`
+    : `🔥 连续 <b>${s.n}</b> 天`;
+  const done = ORDER.filter(id => progress[id] && progress[id].stars > 0).length;
+  $("doneChip").innerHTML = `📚 已完成 <b>${done}</b>/${ORDER.length} 课`;
+
+  const wrap = $("units");
+  wrap.innerHTML = "";
+  for(const u of UNITS){
+    const uDone = u.lessons.filter(l => progress[l.id] && progress[l.id].stars > 0).length;
+    const div = document.createElement("div");
+    div.className = "unit";
+    div.style.setProperty("--lv", u.color);
+    div.innerHTML = `
+      <div class="row1">
+        <span class="emoji">${u.emoji}</span>
+        <div>
+          <div class="name">${u.name}<small>${u.en}</small></div>
+          <div class="sub">${u.desc}</div>
+        </div>
+        <div class="meta"><b>${uDone}</b>/${u.lessons.length}<br>已完成</div>
+      </div>
+      <div class="lrows"></div>`;
+    const rows = div.querySelector(".lrows");
+    u.lessons.forEach((l, i) => {
+      const p = progress[l.id];
+      const btn = document.createElement("button");
+      btn.className = "lesson-row";
+      btn.innerHTML = `<span class="num">${i + 1}</span>${l.title}` +
+        (p && p.stars > 0
+          ? `<span class="st">${starsStr(p.stars)}</span>`
+          : `<span class="st todo">开始 →</span>`);
+      btn.onclick = () => startLesson(l.id);
+      rows.appendChild(btn);
+    });
+    wrap.appendChild(div);
+  }
+}
+
+$("resetBtn").onclick = () => {
+  if(confirm("确定要清空全部学习进度吗？此操作不可恢复。")){
+    progress = {};
+    saveProgress();
+    localStorage.removeItem(STREAK_KEY);
+    renderHome();
+  }
+};
+
+document.querySelectorAll("[data-back]").forEach(b => {
+  b.onclick = () => { renderHome(); show("home"); };
+});
+
+/* =====================================================================
+   上课：一步一屏（note / table / quiz）
+   ===================================================================== */
+let curId = null, steps = [], stepIdx = 0, quizTotal = 0, quizNum = 0, quizRight = 0;
+
+function startLesson(id){
+  const L = LESSONS[id];
+  curId = id;
+  steps = L.content.steps;
+  stepIdx = 0;
+  quizTotal = steps.filter(s => s.t === "quiz").length;
+  quizNum = 0; quizRight = 0;
+  document.body.style.setProperty("--lv", L.unit.color);
+  show("lesson");
+  renderStep();
+}
+
+function renderStep(){
+  if(stepIdx >= steps.length){ finishLesson(); return; }
+  const st = steps[stepIdx];
+  $("lsBar").style.width = (stepIdx / steps.length * 100) + "%";
+  $("lsCounter").textContent = `${stepIdx + 1}/${steps.length}`;
+  const box = $("stepBox");
+
+  if(st.t === "note"){
+    const paras = st.text.split("\n").map(p => `<p>${p}</p>`).join("");
+    box.innerHTML = `<div class="panel"><h3>📌 ${st.title}</h3>${paras}</div>
+      <button class="bigbtn" id="contBtn">继续 →</button>`;
+  }else if(st.t === "table"){
+    const rows = st.rows.map((r, i) => `
+      <div class="lrow" data-i="${i}">
+        <span class="ko">${esc(r.ko)}</span>
+        <span class="mid"><span class="rr">${esc(r.rr)}</span><span class="zh">${r.zh}</span></span>
+        <span class="spk">🔊</span>
+      </div>`).join("");
+    box.innerHTML = `<div class="panel"><h3>🗣️ ${st.title}</h3>${rows}</div>
+      <button class="bigbtn" id="contBtn">继续 →</button>`;
+    box.querySelectorAll(".lrow").forEach(el => {
+      el.onclick = () => speak(st.rows[+el.dataset.i].ko);
+    });
+  }else{ // quiz
+    quizNum++;
+    const opts = shuffle(st.opts.map((text, i) => ({text, ok: i === st.a})));
+    box.innerHTML = `
+      <div class="qprompt">
+        <div class="dir">✍️ 小测验 ${quizNum}/${quizTotal}</div>
+        <div class="big">${st.q}</div>
+      </div>
+      <div class="opts" id="stepOpts"></div>
+      <div class="why" id="whyBox">💡 ${st.why}</div>
+      <button class="bigbtn hide" id="contBtn">继续 →</button>`;
+    const optBox = $("stepOpts");
+    opts.forEach((o, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      const key = document.createElement("span");
+      key.className = "k";
+      key.textContent = "ABCD"[i];
+      btn.appendChild(key);
+      btn.appendChild(document.createTextNode(o.text));
+      if(o.ok) btn.dataset.right = "1";
+      btn.onclick = () => {
+        const btns = [...optBox.children];
+        btns.forEach(b => b.disabled = true);
+        btns.find(b => b.dataset.right).classList.add("right");
+        if(o.ok) quizRight++;
+        else btn.classList.add("wrong");
+        $("whyBox").classList.add("show");
+        $("contBtn").classList.remove("hide");
+      };
+      optBox.appendChild(btn);
+    });
+  }
+  $("contBtn").onclick = () => { stepIdx++; renderStep(); };
+  window.scrollTo(0, 0);
+}
+
+// 桌面端：A/B/C/D 作答，Enter/空格 继续
+document.addEventListener("keydown", e => {
+  if(!$("lesson").classList.contains("on")) return;
+  const optBox = $("stepOpts");
+  if(optBox){
+    const i = "abcd".indexOf(e.key.toLowerCase());
+    if(i >= 0){
+      const btn = optBox.children[i];
+      if(btn && !btn.disabled){ btn.click(); return; }
+    }
+  }
+  if(e.key === "Enter"){
+    const c = $("contBtn");
+    if(c && !c.classList.contains("hide")) c.click();
+  }
+});
+
+function finishLesson(){
+  const L = LESSONS[curId];
+  const stars = quizTotal === 0 ? 3
+    : quizRight === quizTotal ? 3
+    : quizRight >= quizTotal - 1 ? 2
+    : quizRight * 2 >= quizTotal ? 1 : 0;
+  const best = progress[curId] ? progress[curId].stars : 0;
+  progress[curId] = {stars: Math.max(stars, best || 0, 1)};   // 完成即至少 1 星记录
+  saveProgress();
+  const streak = bumpStreak();
+
+  $("rEmoji").textContent = stars >= 3 ? "🏆" : stars >= 2 ? "🎉" : "💪";
+  $("rStars").innerHTML = [1,2,3].map(i =>
+    `<span class="${i <= stars ? "" : "dim"}">⭐</span>`).join("");
+  $("rTitle").textContent = stars >= 3 ? "全对，太棒了！" : stars >= 2 ? "本课完成！" : "完成了，再巩固一遍更好";
+  $("rScore").textContent = `${quizRight} / ${quizTotal}`;
+  $("rDetail").innerHTML = `${L.unit.name} · ${L.meta.title}<br>🔥 已连续学习 ${streak.n} 天`;
+
+  const nextId = ORDER[ORDER.indexOf(curId) + 1];
+  const nb = $("rNext");
+  if(nextId){
+    nb.style.display = "";
+    nb.textContent = `下一课：${LESSONS[nextId].meta.title} →`;
+    nb.onclick = () => startLesson(nextId);
+  }else{
+    nb.style.display = "none";
+  }
+  $("rAgain").onclick = () => startLesson(curId);
+  show("result");
+  if(stars >= 2) confetti();
+}
+
+loadCourse().then(renderHome).catch(err => {
+  console.error(err);
+  $("units").innerHTML = `<div class="unit" style="cursor:default">⚠️ 课程加载失败。<br>
+    <small style="color:var(--muted)">请通过网页服务器打开本页（如在项目目录运行
+    <b>python3 -m http.server</b> 后访问 localhost:8000）。直接双击 index.html
+    时浏览器不允许读取 data/ 目录。</small></div>`;
+});
+</script>
+</body>
+</html>

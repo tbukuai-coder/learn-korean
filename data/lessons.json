@@ -1,0 +1,39 @@
+[
+  {
+    "id": "u1", "emoji": "🔤", "name": "第一单元 · 韩文字母", "en": "한글", "color": "#14b8a6",
+    "desc": "从零学会拼读韩文",
+    "lessons": [
+      {"id": "u1l1", "title": "基本元音", "file": "u1l1.json"},
+      {"id": "u1l2", "title": "基本辅音", "file": "u1l2.json"},
+      {"id": "u1l3", "title": "双辅音与复合元音", "file": "u1l3.json"},
+      {"id": "u1l4", "title": "收音（받침）", "file": "u1l4.json"}
+    ]
+  },
+  {
+    "id": "u2", "emoji": "💬", "name": "第二单元 · 常用短语", "en": "표현", "color": "#3b82f6",
+    "desc": "开口就能用的句子",
+    "lessons": [
+      {"id": "u2l1", "title": "问候与告别", "file": "u2l1.json"},
+      {"id": "u2l2", "title": "礼貌用语", "file": "u2l2.json"},
+      {"id": "u2l3", "title": "自我介绍", "file": "u2l3.json"},
+      {"id": "u2l4", "title": "生存短语", "file": "u2l4.json"}
+    ]
+  },
+  {
+    "id": "u3", "emoji": "🔢", "name": "第三单元 · 数字", "en": "숫자", "color": "#f59e0b",
+    "desc": "两套数字系统与量词",
+    "lessons": [
+      {"id": "u3l1", "title": "汉字词数字", "file": "u3l1.json"},
+      {"id": "u3l2", "title": "固有词数字与量词", "file": "u3l2.json"}
+    ]
+  },
+  {
+    "id": "u4", "emoji": "🧩", "name": "第四单元 · 基础语法", "en": "문법", "color": "#a855f7",
+    "desc": "助词与最常用句型",
+    "lessons": [
+      {"id": "u4l1", "title": "\"是\"字句：은/는 + 이에요/예요", "file": "u4l1.json"},
+      {"id": "u4l2", "title": "助词：이/가 · 을/를 · 에/에서", "file": "u4l2.json"},
+      {"id": "u4l3", "title": "动词现在时：아/어요", "file": "u4l3.json"}
+    ]
+  }
+]
