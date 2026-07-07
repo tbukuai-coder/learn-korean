@@ -11,7 +11,7 @@ A zero-dependency HTML **structured beginner course** for Korean — one `index.
 
 ## Run it
 
-Serve the folder over HTTP and open it in any modern browser — no build step, no dependencies:
+Serve the folder over HTTP and open it in any modern browser — no build step, no dependencies. Live at https://tbukuai-coder.github.io/learn-korean/ (GitHub Pages). Locally:
 
 ```bash
 cd learn-korean

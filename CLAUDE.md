@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A static Korean **beginner course app** (`index.html`) — structured lessons (hangul, phrases, numbers, grammar), not flashcards. All content in `data/` as JSON, fetched at startup. Zero dependencies, no build step. Same visual family as `../korean-flashcards/`, `../japanese-flashcards/`, `../english-flashcards/`, but a different engine: a step player (note/table/quiz), so fixes do NOT port 1:1 between them.
+A static Korean **beginner course app** (`index.html`) — structured lessons (hangul, phrases, numbers, grammar), not flashcards. All content in `data/` as JSON, fetched at startup. Zero dependencies, no build step. It IS its own git repo, pushed to github.com/tbukuai-coder/learn-korean and served via GitHub Pages (main branch root): https://tbukuai-coder.github.io/learn-korean/ Same visual family as `../korean-flashcards/`, `../japanese-flashcards/`, `../english-flashcards/`, but a different engine: a step player (note/table/quiz), so fixes do NOT port 1:1 between them.
 
 Because data loads via `fetch()`, the app only works over HTTP — never test by opening `index.html` from disk; run `python3 -m http.server` in this directory instead.
 
@@ -50,10 +50,11 @@ assert len(ids)==len(set(ids)), 'duplicate lesson ids'
 EOF
 ```
 
-If `index.html` changed, also `node --check` the extracted `<script>` block, then smoke-test over `python3 -m http.server`.
+If `index.html` changed, also `node --check` the extracted `<script>` block, then smoke-test over `python3 -m http.server`. After pushing, GitHub Pages redeploys in ~1 minute; confirm with `curl -s https://tbukuai-coder.github.io/learn-korean/data/lessons.json`.
 
 ## Conventions
 
 - UI text is Chinese-first; keep new UI strings consistent.
+- Commit as `tbukuai-coder <tbukuai@gmail.com>` (already set repo-locally).
 - TTS uses `ko-KR`; don't assume a Korean voice exists — the app must stay fully usable silent.
 - Update `README.md` alongside any change to the content model or unit list.
